@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#168cf4">
+<title>Adventure Jump</title>
+<style>
+:root{--blue:#168cf4;--purple:#7023d7;--ink:#27345f}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,Arial,sans-serif}
+body{background:linear-gradient(#1688f6 0%,#52d3ef 48%,#9ce66d 100%);color:var(--ink);padding:14px 10px 26px}
+.page{width:min(100%,1050px);margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 auto 12px}
+.scorebox{background:linear-gradient(#3c2a9d,#28156f);color:white;border:4px solid #a86bff;border-radius:24px;padding:8px 15px;box-shadow:0 5px 0 #190d53,0 0 15px #dca5ff;font-weight:900;text-shadow:0 2px #170b51}
+.logo{font-size:clamp(30px,6vw,62px);font-weight:1000;line-height:.9;text-align:center;letter-spacing:-2px;color:#ffcf24;-webkit-text-stroke:2px #81340b;text-shadow:0 4px 0 #8e3708,0 7px 0 #54220b,0 9px 12px #163e76;transform:rotate(-2deg)}
+.logo span{display:block;color:#fff;-webkit-text-stroke:2px #174b9a;text-shadow:0 4px 0 #143a78,0 7px 10px #164d8c}
+.iconbtn{width:55px;height:55px;border-radius:50%;border:4px solid #9edfff;background:linear-gradient(#45c8ff,#0861ce);color:white;font-size:26px;font-weight:900;box-shadow:0 5px 0 #07438e;cursor:pointer}
+.ad{margin:14px auto;background:#efedff;border:3px dashed #aaa2e9;border-radius:22px;min-height:76px;display:grid;place-content:center;text-align:center;color:#7771b8;font-weight:800;box-shadow:0 5px 0 #d5d1f2}
+.ad small{font-weight:600}
+.gameframe{border:8px solid white;border-radius:30px;overflow:hidden;box-shadow:0 8px 0 #8cb7e8,0 12px 22px #174c8b55;background:#7dd9ff}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/7.7;touch-action:none}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 8px}
+.move{display:flex;gap:12px}
+.control{border:5px solid #fff;border-radius:30px;background:linear-gradient(#b94aff,#6810cf 72%,#4b079f);color:white;text-shadow:0 3px #3c087d;font-size:clamp(35px,7vw,58px);font-weight:1000;width:clamp(95px,22vw,170px);height:clamp(78px,14vw,115px);box-shadow:0 7px 0 #3c087c,0 10px 12px #234d9b66;cursor:pointer;touch-action:none}
+.jump{width:clamp(150px,38vw,340px);background:linear-gradient(#ffe928,#ff9b00 65%,#ed6400);color:white;text-shadow:0 3px #a83b00;font-size:clamp(25px,5vw,48px);border-color:#fff5bd;box-shadow:0 7px 0 #a64b00,0 10px 12px #234d9b66}
+.instructions{background:#fff1cf;border:6px solid white;border-radius:25px;padding:18px 22px;display:flex;gap:18px;align-items:center;box-shadow:0 7px 0 #d8a85a;color:#263b70}
+.bulb{font-size:48px}.instructions h2{margin:0 0 5px;font-size:clamp(20px,4vw,28px)}.instructions p{margin:0;font-size:clamp(14px,2.5vw,19px);line-height:1.4}
+.overlay{position:fixed;inset:0;background:#122b5bb8;display:none;place-items:center;padding:18px;z-index:5}
+.panel{width:min(94vw,560px);background:linear-gradient(#fff8db,#ffdca0);border:7px solid white;border-radius:30px;text-align:center;padding:24px;box-shadow:0 10px 0 #9b5b20}
+.panel h1{font-size:clamp(32px,8vw,54px);margin:0 0 8px;color:#e34b16;text-shadow:0 3px #fff}
+.panel p{font-size:19px;font-weight:800}.action{border:4px solid white;border-radius:18px;padding:12px 24px;background:linear-gradient(#ffdf26,#ff8800);font-size:22px;font-weight:1000;color:#fff;text-shadow:0 2px #a43e00;box-shadow:0 5px 0 #a84b00;cursor:pointer}
+@media(max-width:520px){body{padding:9px 6px 20px}.top{gap:5px}.scorebox{font-size:12px;padding:7px 8px;border-width:3px}.iconbtn{width:42px;height:42px;font-size:20px;border-width:3px}.gameframe{border-width:5px;border-radius:20px}.controls{margin:16px 0}.control{border-width:4px;border-radius:23px}.instructions{padding:12px;border-width:4px}.bulb{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="page">
+ <header class="top">
+  <div class="scorebox">🏆 Best Score<br><span id="best">0</span></div>
+  <div class="logo">Adventure <span>Jump</span></div>
+  <div style="display:flex;gap:8px"><button class="iconbtn" id="sound" aria-label="Toggle sound">🔊</button><button class="iconbtn" id="settings" aria-label="Settings">⚙</button></div>
+ </header>
+ <div class="ad">▧ &nbsp; Ad Space <small>Your Ad Here</small></div>
+ <div class="gameframe"><canvas id="game" width="960" height="462" aria-label="Adventure Jump game"></canvas></div>
+ <div class="controls">
+  <div class="move"><button class="control" id="left" aria-label="Move left">◀</button><button class="control" id="right" aria-label="Move right">▶</button></div>
+  <button class="control jump" id="jump">🏃 Jump</button>
+ </div>
+ <section class="instructions"><div class="bulb">💡</div><div><h2>How to Play:</h2><p>Use the arrow keys or A / D to move. Press Space, W or the Jump button to jump. Collect coins and reach the flag to complete the level!</p></div></section>
+ <div class="ad">▧ &nbsp; Ad Space <small>Your Ad Here</small></div>
+</div>
+<div class="overlay" id="overlay"><div class="panel"><h1 id="resultTitle">Level Complete!</h1><div style="font-size:48px">⭐ ⭐ ⭐</div><p id="resultText">Amazing! You reached the castle.</p><button class="action" id="next">Play Again ▶</button></div></div>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),W=960,H=462;
+const $=id=>document.getElementById(id);
+let keys={left:false,right:false},player={x:85,y:300,vx:0,vy:0,w:38,h:58,on:false},camera=0,coins=[],score=0,level=1,won=false,sound=true;
+const platforms=[{x:0,y:365,w:250},{x:315,y:320,w:170},{x:550,y:275,w:165},{x:790,y:335,w:260},{x:1110,y:290,w:180},{x:1370,y:350,w:250}];
+const flagX=1510;
+function reset(){player={x:85,y:300,vx:0,vy:0,w:38,h:58,on:false};camera=0;score=0;won=false;coins=[];platforms.forEach((p,i)=>[.55,.72,.45].forEach((v,j)=>coins.push({x:p.x+p.w*v,y:p.y-35-j*2,taken:false})));$('overlay').style.display='none';}
+function round(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function cloud(x,y,s=1){ctx.fillStyle='#ffffffb8';ctx.beginPath();ctx.arc(x,y,23*s,0,7);ctx.arc(x+25*s,y-10*s,30*s,0,7);ctx.arc(x+55*s,y,22*s,0,7);ctx.fill()}
+function drawBG(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1595f5');g.addColorStop(1,'#9ce8ed');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ cloud(110-camera*.12,90,.9);cloud(440-camera*.08,55,.7);cloud(800-camera*.1,105,1);
+ ctx.fillStyle='#70b7d4';for(let i=0;i<6;i++){let x=((i*230-camera*.18)%1450+1450)%1450-100;ctx.beginPath();ctx.moveTo(x,330);ctx.lineTo(x+100,175+(i%2)*35);ctx.lineTo(x+220,330);ctx.fill()}
+ // castle in distance
+ ctx.fillStyle='#8d9ed4';ctx.fillRect(740-camera*.08,190,130,100);ctx.fillRect(760-camera*.08,155,28,80);ctx.fillRect(820-camera*.08,140,32,95);ctx.fillRect(860-camera*.08,165,25,70);
+ ctx.fillStyle='#d84f88';[774,836,873].forEach((x,i)=>{ctx.beginPath();ctx.moveTo(x-camera*.08-8,158+i%2*-15);ctx.lineTo(x-camera*.08+14,115+i%2*-15);ctx.lineTo(x-camera*.08+36,158+i%2*-15);ctx.fill()});
+}
+function drawPlatform(p){let x=p.x-camera; if(x+p.w< -20||x>W+20)return;
+ round(x,p.y,p.w,130,18,'#9b4e23');ctx.fillStyle='#b86b30';for(let k=0;k<p.w;k+=48){ctx.strokeStyle='#7e3b1c';ctx.lineWidth=3;ctx.strokeRect(x+k,p.y+22,45,36);ctx.strokeRect(x+k+12,p.y+67,32,35)}
+ round(x-4,p.y-13,p.w+8,24,12,'#50c51c');ctx.fillStyle='#8be52c';for(let k=8;k<p.w;k+=27){ctx.beginPath();ctx.arc(x+k,p.y-10,12,0,7);ctx.fill()}
+}
+function drawCoin(o){if(o.taken)return;let x=o.x-camera;ctx.fillStyle='#ffad00';ctx.beginPath();ctx.ellipse(x,o.y,13,18,0,0,7);ctx.fill();ctx.strokeStyle='#fff06a';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#ffe45b';ctx.font='bold 18px Arial';ctx.textAlign='center';ctx.fillText('$',x,o.y+6)}
+function drawHero(){let x=player.x-camera,y=player.y;
+ // shadow
+ ctx.fillStyle='#286c6555';ctx.beginPath();ctx.ellipse(x+19,y+57,22,6,0,0,7);ctx.fill();
+ // legs/shoes
+ round(x+7,y+37,11,19,5,'#174ca0');round(x+22,y+37,11,19,5,'#174ca0');round(x+2,y+51,20,8,5,'#e53b38');round(x+20,y+51,20,8,5,'#e53b38');
+ // body
+ round(x+5,y+19,29,25,8,'#ed5332');ctx.fillStyle='#ffd2a0';ctx.beginPath();ctx.arc(x+19,y+12,14,0,7);ctx.fill();
+ // hair
+ ctx.fillStyle='#713816';ctx.beginPath();ctx.arc(x+17,y+8,15,Math.PI,Math.PI*2);ctx.lineTo(x+31,y+12);ctx.lineTo(x+7,y+15);ctx.fill();
+ ctx.fillStyle='#202c49';ctx.beginPath();ctx.arc(x+24,y+13,2,0,7);ctx.fill();
+}
+function drawHUD(){round(15,14,410,48,20,'#39249a');ctx.fillStyle='white';ctx.font='bold 25px Arial';ctx.textAlign='left';ctx.fillText('Coins: '+Math.floor(score/10)+'   Score: '+score+'   Level: '+level+'/3',30,46)}
+function drawFlag(){let x=flagX-camera;ctx.fillStyle='#ffbd20';ctx.fillRect(x,180,8,180);ctx.fillStyle='#f13e35';ctx.beginPath();ctx.moveTo(x+8,185);ctx.lineTo(x+85,205);ctx.lineTo(x+8,235);ctx.fill();ctx.fillStyle='#ffe02b';ctx.font='bold 30px Arial';ctx.fillText('★',x+25,220)}
+function frame(){ctx.clearRect(0,0,W,H);drawBG();platforms.forEach(drawPlatform);coins.forEach(drawCoin);drawFlag();drawHero();drawHUD();if(!won)requestAnimationFrame(frame)}
+function step(){if(won)return;
+ player.vx=(keys.right?4.2:0)-(keys.left?4.2:0);player.x+=player.vx;player.vy+=.55;player.y+=player.vy;player.on=false;
+ for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h<=p.y+18&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.on=true}}
+ coins.forEach(o=>{if(!o.taken&&Math.abs(player.x+19-o.x)<24&&Math.abs(player.y+25-o.y)<32){o.taken=true;score+=10}});
+ camera=Math.max(0,Math.min(flagX-W+100,player.x-260));
+ if(player.y>H+80){player.x=70;player.y=280;player.vy=0}
+ if(player.x>flagX-15){won=true;$('resultTitle').textContent='Level Complete!';$('resultText').textContent='You collected '+Math.floor(score/10)+' coins!';$('overlay').style.display='grid';$('best').textContent=Math.max(score,+(localStorage.ajBest||0));localStorage.ajBest=Math.max(score,+(localStorage.ajBest||0));}
+}
+function loop(){step();requestAnimationFrame(loop)}
+function bindHold(id,key){let b=$(id);const down=e=>{e.preventDefault();keys[key]=true},up=e=>{e.preventDefault();keys[key]=false};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up))}
+bindHold('left','left');bindHold('right','right');
+function jump(){if(player.on||player.y>300){player.vy=-11.5;player.on=false}}
+$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();jump()}});
+window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
+$('next').onclick=()=>{if(level<3)level++;else level=1;reset()};
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊':'🔇'};
+$('settings').onclick=()=>{$('resultTitle').textContent='Settings';$('resultText').textContent='Sound: '+(sound?'On':'Off')+'. Use the speaker button to toggle sound.';$('next').textContent='Back to Game';$('overlay').style.display='grid'};
+$('best').textContent=localStorage.ajBest||0;reset();frame();loop();
+})();
+</script>
+</body></html>
